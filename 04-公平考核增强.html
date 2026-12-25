@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案四 · 公平考核增强｜ClassFlow 实验演示</title>
+<style>
+:root{
+  --dark:#0E2F3A;--teal:#0F6E8C;--teal2:#1497A8;--accent:#F27A4E;--gold:#E0A82E;
+  --light:#F2F7F8;--card:#fff;--ink:#1B2B32;--mute:#5A6B73;--line:#D5E2E6;
+  --ok:#2E8B57;--bad:#C0392B;--shadow:rgba(15,110,140,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,#ecf9fb,#f8f5ff 34%,#f3f8fb);line-height:1.65}
+a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(135deg,#0E2F3A,#0F6E8C);color:#fff;box-shadow:0 4px 18px rgba(14,47,58,.2)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:15px;letter-spacing:.4px}
+.brand small{display:block;font-weight:400;opacity:.8;font-size:11.5px}
+.topbar nav a{color:#eaf4f6;margin-left:13px;font-size:13px;text-decoration:none}
+.topbar nav a:hover{color:#ffe7a8}
+.hero{background:linear-gradient(135deg,#0b2430,#0b3f52 30%,#0f6e8c 62%,#1497a8);color:#fff;padding:34px 0 38px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(63,167,150,.3),transparent 70%)}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-block;font-size:11.5px;letter-spacing:2px;color:#ffe7a8;border:1px solid rgba(255,231,168,.45);padding:3px 12px;border-radius:999px;margin-bottom:12px}
+.hero h1{margin:0 0 8px;font-size:28px}
+.hero p{margin:0;max-width:880px;color:#d7eef2;font-size:14px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badges span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:5px 12px;border-radius:999px;font-size:12px}
+.badges span b{color:#ffe7a8}
+main{padding:22px 0 30px}
+.boundary{max-width:1180px;margin:16px auto 0;padding:11px 16px;background:#fffaf0;border:1px dashed rgba(224,168,46,.6);border-left:4px solid var(--gold);border-radius:10px;color:#7a5a12;font-size:12.5px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:56px;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);padding:9px;border-radius:13px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.tabs button{border:1px solid transparent;background:transparent;color:var(--mute);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button:hover{background:var(--light);color:var(--teal)}
+.tabs button.active{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+.panel{display:none;animation:fade .25s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid rgba(15,110,140,.12);border-radius:15px;padding:20px 22px;margin-bottom:16px;box-shadow:0 10px 26px rgba(15,110,140,.05)}
+.card h2{margin:0 0 4px;font-size:19px;color:var(--dark);display:flex;align-items:center;gap:9px}
+.card h2 .tag{font-size:11px;color:#fff;background:linear-gradient(135deg,var(--teal2),#2ab8c0);padding:3px 10px;border-radius:999px}
+.card h3{margin:16px 0 7px;font-size:14.5px;color:var(--teal)}
+.lead{color:var(--mute);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.stat{background:linear-gradient(180deg,#fff,#f6fbfd);border:1px solid rgba(15,110,140,.12);border-radius:12px;padding:14px}
+.stat .num{font-size:26px;font-weight:800;color:var(--teal)}
+.stat .lbl{font-size:12px;color:var(--mute)}
+.btn{border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn:hover{background:#0b5a72}
+.btn.ghost{background:#fff;color:var(--teal)}
+.btn.ghost:hover{background:var(--light)}
+.btn.warn{background:var(--accent);border-color:var(--accent)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn-row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+input,select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit}
+label.fld{display:block;margin-bottom:9px}
+label.fld>span{display:block;font-size:12px;font-weight:700;color:var(--dark);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#eaf4f6;color:var(--dark)}
+td code,.lead code,.note code{background:#eef6f8;color:var(--teal);padding:1px 5px;border-radius:4px;font-size:11.5px}
+pre{background:#0e2f3a;color:#d9eef2;padding:12px 14px;border-radius:10px;overflow:auto;font-size:11.5px;line-height:1.55;margin:8px 0}
+.note{background:linear-gradient(135deg,#fffdf7,#fffaf0);border:1px dashed rgba(224,168,46,.45);border-left:4px solid var(--gold);border-radius:9px;padding:10px 13px;font-size:12.5px;color:#7a5a12;margin:10px 0}
+.good{background:#eaf7ef;border-left:4px solid var(--ok);border-radius:9px;padding:10px 13px;font-size:12.5px;color:#1c5c39;margin:10px 0}
+.bad{background:#fdeeee;border-left:4px solid var(--bad);border-radius:9px;padding:10px 13px;font-size:12.5px;color:#8b2b20;margin:10px 0}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.vs{grid-template-columns:1fr}}
+.vs-box{border-radius:11px;padding:12px 14px;border:1px solid var(--line)}
+.vs-box.old{background:#fbf6f6;border-color:#e8c9c9}
+.vs-box.new{background:#f0faf5;border-color:#bfe3cf}
+.vs-box .h{font-weight:800;font-size:12.5px;margin-bottom:6px}
+.vs-box.old .h{color:var(--bad)}
+.vs-box.new .h{color:var(--ok)}
+.vs-box ul{margin:0;padding-left:17px;font-size:12.3px}
+.vs-box li{margin:3px 0}
+.pick-stage{text-align:center;background:linear-gradient(135deg,#0b2430,#0f6e8c);color:#fff;border-radius:13px;padding:28px 16px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pick-stage .name{font-size:40px;font-weight:800;color:#ffe7a8;letter-spacing:2px}
+.pick-stage .sid{font-size:13px;color:#cfe7ec;margin-top:6px}
+.pick-stage .idle{font-size:17px;color:#d9eef2}
+.roll{animation:blur .1s linear infinite}
+@keyframes blur{50%{opacity:.55}}
+.log{max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;background:#f8fbfd}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.foot{text-align:center;color:var(--mute);font-size:12px;padding:20px 10px 50px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">方案四 · 公平考核增强：随机点名 + 防重复作答 + 透明评分<small>《信息系统分析与设计》期末上机 · 覆盖方向 2</small></div>
+    <nav>
+      <a href="index.html">← 四方案总览</a>
+      <a href="#roll">随机点名</a>
+      <a href="#anti">防重复作答</a>
+      <a href="#score">透明评分</a>
+      <a href="#improve">优化对照</a>
+      <a href="#map">选题 → 评分点</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="kicker">选题 4 / 4 · 方向 2（提升课堂考核公平性与智能性）</span>
+    <h1>公平考核增强：随机点名 + 防重复作答 + 透明评分</h1>
+    <p>针对 v1.0「缺少公平性设计与审计留痕、教师身份仅明文口令」的短板，用可复现随机算法保证点名公平、用学号+题目唯一键拦截重复与代答、用公开权重公式实现评分透明可核查，并附规则文档与审计日志。</p>
+    <div class="badges">
+      <span>成果形态：<b>网页端独立工具 + 规则文档</b></span>
+      <span>对应评分点：<b>A5 自拟改进 · 加分项 公平/智能机制 +3</b></span>
+      <span>基线：<b>老师 v1.0 原型</b></span>
+    </div>
+  </div>
+</section>
+<div class="boundary"><b>数据边界声明：</b>本演示完全在本地浏览器运行，名单为虚构示例，不采集真实学号、不连接线上云端生产数据；点名种子、评分规则与审计日志均可现场复算核验。</div>
+
+<main class="wrap">
+  <nav class="tabs" id="tabs">
+    <button data-tab="roll" class="active">① 可复现随机点名</button>
+    <button data-tab="anti">② 防重复作答与代答识别</button>
+    <button data-tab="score">③ 透明评分计算</button>
+    <button data-tab="rules">④ 规则文档与优化对照</button>
+    <button data-tab="map">⑤ 选题 → 评分点</button>
+  </nav>
+
+  <!-- ① 随机点名 -->
+  <section class="panel active" id="roll">
+    <div class="card">
+      <h2><span class="tag">可复现</span>可复现随机点名（种子 + Fisher-Yates）</h2>
+      <p class="lead">同一「种子 + 名单」必然得到同一序列，任何人可用种子复算验证公平性；已点名者默认不重复抽取（可切换）。</p>
+      <div class="grid g2">
+        <div>
+          <label class="fld"><span>班级名单（可切换多个班级）</span><select id="cls"></select></label>
+          <div class="note" style="margin:0 0 9px;padding:6px 10px;font-size:11.5px" id="clsMeta">当前名单哈希 H：— · 共 — 人</div>
+          <label class="fld"><span>随机种子（公开可复算）</span><input id="seed" type="text" value="ISAD-2026W15"></label>
+          <label class="fld"><span>点名池</span>
+            <select id="pool"><option value="all">本班（不重复，直到轮完）</option><option value="allowRepeat">允许重复抽取</option></select></label>
+          <div class="btn-row">
+            <button class="btn" id="draw">随机点名</button>
+            <button class="btn ghost" id="verify">复算验证当前结果</button>
+            <button class="btn warn" id="resetRoll">重置点名记录</button>
+          </div>
+          <div id="verifyMsg"></div>
+          <h3>点名历史（审计留痕）</h3>
+          <div class="log" id="rollLog"></div>
+        </div>
+        <div>
+          <div class="pick-stage" id="pickStage"><div class="idle">点击下方「随机点名」开始</div></div>
+          <div class="grid g3" style="margin-top:10px">
+            <div class="stat"><div class="num" id="rCount">0</div><div class="lbl">已点名次数</div></div>
+            <div class="stat"><div class="num" id="rPool">8</div><div class="lbl">剩余可点</div></div>
+            <div class="stat"><div class="num" id="rSeed">ISAD…</div><div class="lbl">当前种子</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="note"><b>公平性判定依据：</b> 支持切换多个班级名单，每班状态独立隔离；PRNG（mulberry32，确定性）+ Fisher-Yates 洗牌，相同「班级 + 种子 + 名单」得到相同排列并生成可复算的名单哈希 H；种子与 H 在点名前公开并记录，事后可复算；未点名集合公平等概率抽取，避免主观点名与重复点名。</div>
+    </div>
+  </section>
+
+  <!-- ② 防重复作答 -->
+  <section class="panel" id="anti">
+    <div class="card">
+      <h2><span class="tag">可拦截</span>防重复作答与代答识别</h2>
+      <p class="lead">由学生<b>本人输入学号与姓名</b>，依次经过「格式校验 → 本班名单身份核验 → (学生哈希, qid) 唯一键防重复 → 设备指纹与频率代答预警」四道关卡；任何人无法从下拉中替他人挑选作答。</p>
+      <div class="grid g2">
+        <div>
+          <label class="fld"><span>学号（本人输入，8–12 位数字）</span><input id="sid" type="text" placeholder="如 2024010101" maxlength="12" autocomplete="off"></label>
+          <label class="fld"><span>姓名（本人输入，须与本班名单一致）</span><input id="sname" type="text" placeholder="如 张三" maxlength="20" autocomplete="off"></label>
+          <label class="fld"><span>题目 ID</span><select id="qid"><option>q1</option><option>q2</option></select></label>
+          <label class="fld"><span>作答选项</span><select id="choice"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+          <label class="fld"><span>设备指纹（模拟）</span><input id="device" type="text" value="DEV-01"></label>
+          <div class="btn-row"><button class="btn" id="submitAns">提交作答</button><button class="btn warn" id="resetAns">重置作答记录</button></div>
+          <div id="antiMsg"></div>
+          <details style="font-size:12px;color:var(--mute);margin-top:8px">
+            <summary style="cursor:pointer;color:var(--teal)">查看当前班级名单（仅供演示核对学号姓名）</summary>
+            <div id="rosterRef" style="margin-top:6px"></div>
+          </details>
+        </div>
+        <div>
+          <h3>作答与风控审计日志</h3>
+          <div class="log" id="antiLog"></div>
+          <div class="grid g4" style="margin-top:10px">
+            <div class="stat"><div class="num" id="aValid">0</div><div class="lbl">有效作答</div></div>
+            <div class="stat"><div class="num" id="aDup">0</div><div class="lbl">重复拦截</div></div>
+            <div class="stat"><div class="num" id="aSusp">0</div><div class="lbl">代答预警</div></div>
+            <div class="stat"><div class="num" id="aBad">0</div><div class="lbl">身份核验失败</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 透明评分 -->
+  <section class="panel" id="score">
+    <div class="card">
+      <h2><span class="tag">可核算</span>透明评分：公开权重与实时明细</h2>
+      <p class="lead">评分规则前置公开，得分由公式自动计算并逐项展示，学生可自行复算，消除"黑箱打分"。</p>
+      <div class="grid g2">
+        <div>
+          <h3>评分规则（权重合计 100%）</h3>
+          <table>
+            <thead><tr><th>考核项</th><th>权重</th><th>得分输入</th><th>折算分</th></tr></thead>
+            <tbody>
+              <tr><td>考勤（正常=100，迟到=70，请假=60，缺勤=0）</td><td>20%</td><td><input id="sAtt" type="number" value="100" min="0" max="100" style="width:80px"></td><td id="pAtt">20.0</td></tr>
+              <tr><td>随堂测正确率</td><td>30%</td><td><input id="sQuiz" type="number" value="80" min="0" max="100" style="width:80px"></td><td id="pQuiz">24.0</td></tr>
+              <tr><td>课堂参与（弹幕/投稿，按次数封顶）</td><td>20%</td><td><input id="sPart" type="number" value="90" min="0" max="100" style="width:80px"></td><td id="pPart">18.0</td></tr>
+              <tr><td>课后作业 / 实验交接物</td><td>30%</td><td><input id="sHw" type="number" value="85" min="0" max="100" style="width:80px"></td><td id="pHw">25.5</td></tr>
+            </tbody>
+          </table>
+          <div class="btn-row"><button class="btn ghost" id="exportScore">导出评分明细 CSV</button></div>
+        </div>
+        <div>
+          <div class="pick-stage" style="min-height:120px"><div><div style="font-size:12px;color:#cfe7ec">综合得分（满分 100）</div><div class="name" id="totalScore">87.5</div></div></div>
+          <div class="good" style="margin-top:10px" id="scoreFormula">总分 = 考勤×20% + 随堂测×30% + 参与×20% + 作业×30% = 20.0 + 24.0 + 18.0 + 25.5 = 87.5</div>
+          <div class="note">规则文档随项目以 <code>docs/公平考核规则.md</code> 提交，评分公式与权重在开课前向学生公开；调整权重需版本化记录并公告，不得事后追溯修改。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 规则与优化 -->
+  <section class="panel" id="rules">
+    <div class="card">
+      <h2><span class="tag">改进说明</span>相对老师 v1.0 优化了哪些内容 + 规则文档</h2>
+      <div class="vs">
+        <div class="vs-box old"><div class="h">✗ 老师 v1.0 现状</div><ul>
+          <li>缺少考核公平性设计（1.1 明确指出"缺少考核公平性设计与审计留痕"）</li>
+          <li>教师身份仅靠前端明文口令 <code>isad-teacher-2026</code>，非安全鉴权</li>
+          <li>无随机点名、无重复作答识别、无透明评分规则</li>
+          <li>统计维度单一，无审计留痕</li>
+        </ul></div>
+        <div class="vs-box new"><div class="h">✓ 本方案优化后</div><ul>
+          <li><b>可复现随机点名</b>：多班级名单切换 + 种子 + Fisher-Yates + 名单哈希 H，公开可复算、不重复、各班隔离</li>
+          <li><b>防重复作答</b>：学生本人输入学号+姓名并与本班名单逐字核验（格式→身份→唯一键→代答预警四道关卡），(学生哈希, qid) 锁定首答</li>
+          <li><b>透明评分</b>：权重公式前置公开、逐项折算、可导出明细</li>
+          <li>全程<b>审计日志</b>留痕，可入仓追溯（衔接方案一）</li>
+          <li>教师身份建议配合摘要校验/一次性课堂码（A3），不输出明文凭据</li>
+        </ul></div>
+      </div>
+      <h3>规则文档摘要（docs/公平考核规则.md）</h3>
+      <pre>1. 随机点名：按班级选择名单（可多班切换、状态隔离）；开课前公布种子 S 与名单哈希 H，
+   抽取用 mulberry32(S|班级)+Fisher-Yates，已点名者从下一轮池中移除，抽取结果与种子及 H 一并归档，任何人可复算。
+2. 防重复作答：学生本人输入学号与姓名，须与本班名单逐字一致（学号格式 8–12 位数字；
+   学号存在且姓名匹配，否则记「身份核验失败」并拒绝作答）；通过后唯一键 = sha256(学号+课堂盐) + ':' + qid
+   锁定首答，重复提交只记审计不改首答；同设备指纹 60 秒内出现第 2 个不同学号、或提交间隔 &lt; 2 秒，
+   标记「代答预警」待人工复核。
+3. 透明评分：权重 20/30/20/30 开课公开；总分 = Σ(单项分×权重)；规则变更须版本化并公告，
+   不追溯已发布成绩。
+4. 审计留痕：点名、作答、预警、评分变更均以 JSONL 追加写入仓库（见方案一）。</pre>
+      <div class="good"><b>对应评分点：</b>方向 2（公平性与智能性）；A5 自拟改进；加分项「公平性或智能性机制 +3」。实现落点：<code>05-实施成果/fair-assessment/</code> + <code>docs/公平考核规则.md</code>。</div>
+    </div>
+  </section>
+
+  <!-- ⑤ 映射 -->
+  <section class="panel" id="map">
+    <div class="card">
+      <h2><span class="tag">对应说明</span>本题选题 → 评分点映射</h2>
+      <table>
+        <thead><tr><th>评分点</th><th>本方案对应内容</th><th>可复核证据</th></tr></thead>
+        <tbody>
+          <tr><td>阶段二 功能/非功能需求</td><td>点名可复现、重复作答拦截率、评分公式公开等需求</td><td><code>02-需求分析.md</code></td></tr>
+          <tr><td>阶段四 安全与公平性设计</td><td>威胁模型、公平机制及判定依据、残余风险</td><td><code>04-详细设计.md</code></td></tr>
+          <tr><td>阶段五 A5</td><td>公平考核工具可运行 + 规则文档</td><td>本页①②③ + <code>05-实施成果/fair-assessment/</code></td></tr>
+          <tr><td>阶段六 测试</td><td>同种子复算、重复拦截、评分公式核对用例</td><td><code>06-测试报告.md</code></td></tr>
+          <tr><td>加分项 +3</td><td>可复现随机点名、防重复作答、透明评分机制与验证</td><td>本页①②④</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot">方案四 · 公平考核增强实验演示 · 本地离线运行，不触碰线上生产数据</div>
+</main>
+
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 多班级名单：每个班级独立名单，状态按班级隔离，互不串班 */
+var CLASSES={
+  "A":{name:"信息系统分析与设计 1 班",students:[
+    {name:"张三",sid:"2024010101"},{name:"李四",sid:"2024010102"},
+    {name:"王五",sid:"2024010103"},{name:"赵六",sid:"2024010104"},
+    {name:"钱七",sid:"2024010105"},{name:"孙八",sid:"2024010106"},
+    {name:"周九",sid:"2024010107"},{name:"吴十",sid:"2024010108"}
+  ]},
+  "B":{name:"数据科学与大数据技术 2 班",students:[
+    {name:"陈一",sid:"2024020201"},{name:"林二",sid:"2024020202"},
+    {name:"黄三",sid:"2024020203"},{name:"周六",sid:"2024020204"},
+    {name:"吴五",sid:"2024020205"},{name:"郑六",sid:"2024020206"},
+    {name:"钱七",sid:"2024020207"},{name:"孙八",sid:"2024020208"},
+    {name:"李九",sid:"2024020209"}
+  ]},
+  "C":{name:"档案学 3 班",students:[
+    {name:"赵一",sid:"2024030301"},{name:"钱二",sid:"2024030302"},
+    {name:"孙三",sid:"2024030303"},{name:"李四",sid:"2024030304"},
+    {name:"周五",sid:"2024030305"},{name:"吴六",sid:"2024030306"}
+  ]}
+};
+var clsKeys=Object.keys(CLASSES);
+var STATE={};/* 按班级隔离：drawn/last/ANSWERS/devMap/valid/dup/susp/bad/lastSubmit/antiLog */
+function curClass(){return $("cls").value||clsKeys[0];}
+function curList(){return CLASSES[curClass()].students;}
+function state(){
+  var k=curClass();
+  if(!STATE[k])STATE[k]={drawn:[],last:null,ANSWERS:{},devMap:{},valid:0,dup:0,susp:0,bad:0,lastSubmit:0,antiLog:[]};
+  return STATE[k];
+}
+/* 学生哈希：对「学号 + 课堂盐」取哈希，替代明文学号作为唯一键的一部分 */
+function studentHash(sid){return ("00000000"+hashStr("ISAD-CLASS-SALT|"+sid).toString(16)).slice(-8);}
+function rosterRefHtml(){return curList().map(function(s){return esc(s.name)+" <code>"+esc(s.sid)+"</code>";}).join("　·　");}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,rng){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* 名单哈希 H = 种子 + 班级名单内容，公开可复算；不同班级必然不同 */
+function rosterHash(){return ("00000000"+hashStr(curClass()+"|"+($("seed").value||"ISAD")+"|"+curList().map(function(s){return s.sid+":"+s.name;}).join(";")).toString(16)).slice(-8);}
+function order(){return shuffle(curList(),mulberry32(hashStr(($("seed").value||"ISAD")+"|"+curClass())));}
+function renderRoll(){
+  var st=state(),n=curList().length;
+  $("rCount").textContent=st.drawn.length;
+  $("rPool").textContent=$("pool").value==="allowRepeat"?n:n-st.drawn.length;
+  $("rSeed").textContent=($("seed").value||"ISAD").slice(0,6)+"…";
+  $("clsMeta").textContent="当前班级："+CLASSES[curClass()].name+" · "+n+" 人 · 名单哈希 H = "+rosterHash();
+  $("rollLog").innerHTML=st.drawn.length?st.drawn.slice().reverse().map(function(d,i){
+    return '<div>#'+(st.drawn.length-i)+' <b>'+esc(d.name)+'</b> ('+esc(d.sid)+') · 种子 '+esc(d.seed)+' · H '+esc(d.hash)+'</div>';
+  }).join(""):'<span style="color:var(--mute)">暂无点名记录</span>';
+}
+function renderPickStage(){
+  var st=state();
+  $("pickStage").innerHTML=st.last?'<div class="name">'+esc(st.last.name)+'</div><div class="sid">学号 '+esc(st.last.sid)+'</div>':'<div class="idle">点击下方「随机点名」开始</div>';
+}
+function switchClass(){
+  $("rosterRef").innerHTML=rosterRefHtml();
+  $("sid").value="";$("sname").value="";
+  $("verifyMsg").innerHTML="";$("antiMsg").innerHTML="";
+  renderPickStage();renderRoll();renderAnti();
+}
+$("cls").innerHTML=clsKeys.map(function(k){return '<option value="'+k+'">'+CLASSES[k].name+'（'+CLASSES[k].students.length+' 人）</option>';}).join("");
+$("cls").onchange=switchClass;
+$("seed").oninput=function(){renderRoll();};
+$("draw").onclick=function(){
+  var st=state(),rng=mulberry32(hashStr(($("seed").value||"ISAD")+"|"+curClass())),seq=shuffle(curList(),rng);
+  var pick=null;
+  if($("pool").value==="allowRepeat"){pick=seq[Math.floor(rng()*seq.length)];}
+  else{
+    var rest=seq.filter(function(s){return st.drawn.every(function(d){return d.sid!==s.sid;});});
+    if(!rest.length){$("verifyMsg").innerHTML='<div class="note">本班已点完，请点击「重置点名记录」开始新一轮，或切换其它班级。</div>';return;}
+    pick=rest[0];
+  }
+  var stage=$("pickStage");stage.innerHTML='<div class="name roll">'+esc(pick.name)+'</div><div class="sid">学号 '+esc(pick.sid)+'</div>';
+  setTimeout(function(){var el=stage.querySelector(".name");if(el)el.classList.remove("roll");},600);
+  st.last={name:pick.name,sid:pick.sid};
+  st.drawn.push({name:pick.name,sid:pick.sid,seed:$("seed").value||"ISAD",hash:rosterHash()});
+  $("verifyMsg").innerHTML="";renderRoll();
+};
+$("verify").onclick=function(){
+  var st=state(),seq=order(),expect=st.last?seq.filter(function(s){return !st.drawn.slice(0,-1).some(function(d){return d.sid===s.sid;});})[0]:null;
+  if(!st.last){$("verifyMsg").innerHTML='<div class="note">请先点名一次再复算验证。</div>';return;}
+  var ok=expect&&expect.sid===st.last.sid;
+  $("verifyMsg").innerHTML=(ok?'<div class="good">✓ 复算一致：班级「'+esc(CLASSES[curClass()].name)+'」+ 种子「'+esc($("seed").value)+'」+ 名单哈希 '+rosterHash()+' 得到相同结果 '+esc(st.last.name)+'，点名可复现、公平。</div>':'<div class="bad">✗ 复算不一致，请检查种子或班级名单是否变更。</div>');
+};
+$("resetRoll").onclick=function(){var st=state();st.drawn=[];st.last=null;$("verifyMsg").innerHTML="";renderPickStage();renderRoll();};
+
+/* 防重复作答（按班级隔离） */
+function logAnti(st,msg,kind){
+  st.antiLog.unshift('<div style="color:'+(kind==="ok"?"var(--ok)":kind==="warn"?"#a4660b":"var(--bad)")+'">'+msg+"</div>");
+}
+$("submitAns").onclick=function(){
+  var st=state(),sid=$("sid").value.trim(),sname=$("sname").value.trim(),
+      q=$("qid").value,ch=$("choice").value,dev=$("device").value.trim()||"DEV-?",ts=Date.now();
+  /* 关卡 1：格式校验 */
+  if(!/^\d{8,12}$/.test(sid)){
+    st.bad++;logAnti(st,"⛔ 身份核验失败：学号「"+esc(sid)+"」格式不符（须 8–12 位数字）","bad");
+    $("antiMsg").innerHTML='<div class="bad">身份核验失败：学号须为 8–12 位数字</div>';renderAnti();return;
+  }
+  if(!sname){
+    st.bad++;logAnti(st,"⛔ 身份核验失败：姓名为空","bad");
+    $("antiMsg").innerHTML='<div class="bad">身份核验失败：请填写姓名</div>';renderAnti();return;
+  }
+  /* 关卡 2：学号 + 姓名须与当前班级名单完全一致（防冒名/替答） */
+  var hit=curList().filter(function(s){return s.sid===sid&&s.name===sname;})[0];
+  if(!hit){
+    st.bad++;
+    var sameSid=curList().filter(function(s){return s.sid===sid;})[0];
+    var reason=sameSid?"学号与姓名不匹配（该学号对应「"+sameSid.name+"」）":"学号不在「"+CLASSES[curClass()].name+"」名单中";
+    logAnti(st,"⛔ 身份核验失败："+esc(sid)+" / "+esc(sname)+" —— "+reason,"bad");
+    $("antiMsg").innerHTML='<div class="bad">身份核验失败：'+esc(reason)+'，作答未计入</div>';renderAnti();return;
+  }
+  /* 关卡 3：(学生哈希, qid) 唯一键锁定首答 */
+  var hash=studentHash(sid),key=hash+"|"+q;
+  if(st.ANSWERS[key]){st.dup++;logAnti(st,"⛔ 拦截重复作答："+hash+"("+esc(sname)+") 对 "+q+" 已作答，保留首答 "+st.ANSWERS[key].ch,"bad");
+    $("antiMsg").innerHTML='<div class="bad">已拦截重复作答：(学生哈希 '+hash+', qid) 唯一键已存在</div>';renderAnti();return;}
+  /* 关卡 4：设备指纹 + 提交频率代答预警（同设备出现第 2 个不同学号或高频提交即预警） */
+  var prevDev=st.devMap[dev]||[],newSid=prevDev.indexOf(sid)<0,shortTime=st.lastSubmit&&(ts-st.lastSubmit<60000);
+  var warn="";
+  if(newSid&&prevDev.length>=1&&shortTime){st.susp++;warn=" ⚠ 代答预警：同设备短时间多学号";}
+  if(st.lastSubmit&&ts-st.lastSubmit<2000){st.susp++;warn+=" ⚠ 异常高频提交";}
+  st.devMap[dev]=prevDev.slice();if(newSid)st.devMap[dev].push(sid);
+  st.ANSWERS[key]={ch:ch,ts:ts};st.lastSubmit=ts;st.valid++;
+  logAnti(st,"✓ 有效作答："+esc(sname)+" · 哈希 "+hash+" · "+q+" = "+ch+" · 设备 "+dev+(warn?'<b style="color:var(--bad)">'+warn+"</b>":""),warn?"warn":"ok");
+  $("antiMsg").innerHTML=warn?'<div class="note">'+esc(warn.trim())+'</div>':'<div class="good">✓ 身份核验通过（'+esc(sname)+'），作答已记录，唯一键 '+hash+':'+q+' 锁定</div>';
+  renderAnti();
+};
+function renderAnti(){var st=state();$("aValid").textContent=st.valid;$("aDup").textContent=st.dup;$("aSusp").textContent=st.susp;$("aBad").textContent=st.bad;$("antiLog").innerHTML=st.antiLog.join("")||'<span style="color:var(--mute)">暂无作答记录</span>';}
+$("resetAns").onclick=function(){var st=state();st.ANSWERS={};st.devMap={};st.valid=st.dup=st.susp=st.bad=0;st.lastSubmit=0;st.antiLog=[];$("sid").value="";$("sname").value="";$("antiMsg").innerHTML="";renderAnti();};
+
+/* 透明评分 */
+function calcScore(){
+  var w=[.2,.3,.2,.3],ids=["sAtt","sQuiz","sPart","sHw"],pids=["pAtt","pQuiz","pPart","pHw"];
+  var parts=ids.map(function(id,i){var v=Math.max(0,Math.min(100,parseFloat($(id).value)||0));$(pids[i]).textContent=(v*w[i]).toFixed(1);return v*w[i];});
+  var total=parts.reduce(function(a,b){return a+b;},0);
+  $("totalScore").textContent=total.toFixed(1);
+  $("scoreFormula").textContent="总分 = 考勤×20% + 随堂测×30% + 参与×20% + 作业×30% = "+parts.map(function(x){return x.toFixed(1);}).join(" + ")+" = "+total.toFixed(1);
+}
+["sAtt","sQuiz","sPart","sHw"].forEach(function(id){$(id).addEventListener("input",calcScore);});
+$("exportScore").onclick=function(){
+  var lines=["考核项,权重,输入分,折算分","考勤,20%,"+$("sAtt").value+","+$("pAtt").textContent,
+    "随堂测,30%,"+$("sQuiz").value+","+$("pQuiz").textContent,"课堂参与,20%,"+$("sPart").value+","+$("pPart").textContent,
+    "课后作业,30%,"+$("sHw").value+","+$("pHw").textContent,"总分,100%,,"+$("totalScore").textContent];
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv"}));a.download="透明评分明细.csv";a.click();
+};
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll("#tabs button").forEach(function(x){x.classList.remove("active");});
+    document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+    b.classList.add("active");$(b.getAttribute("data-tab")).classList.add("active");
+  };
+});
+switchClass();calcScore();
+})();
+</script>
+</body>
+</html>
